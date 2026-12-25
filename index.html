@@ -65,7 +65,7 @@ $('#work').innerHTML=[
 ].map(([b,c,r,k,t,d])=>`<article class="card" style="background:${b};color:${c}"><p>${k}</p><div class="sh" style="border-radius:${r}"></div><div><h3>${t}</h3><p>${d}</p></div></article>`).join('');
 $('#links').innerHTML=Object.entries(LINKS).map(([k,u])=>u?`<a href="${u}">${k}</a>`:`${k}: add your link`).join(' &nbsp; / &nbsp; ');
 let n=0;$$('.fit').forEach(e=>e.innerHTML=[...e.textContent].map(c=>`<i style="animation-delay:${n++*.05}s">${c}</i>`).join(''));
-const fit=()=>$$('.fit').forEach(e=>{e.style.fontSize='100px';e.style.fontSize=Math.min(100*(innerWidth*(innerWidth>800?.78:.94))/e.offsetWidth,innerHeight*(innerWidth>800?.29:.16))+'px'});
+const fit=()=>$$('.fit').forEach(e=>{e.style.fontSize='100px';e.style.fontSize=Math.min(100*(innerWidth*(innerWidth>800?.78:.86))/e.offsetWidth,innerHeight*(innerWidth>800?.29:.16))+'px'});
 fit();document.fonts.ready.then(fit);addEventListener('resize',fit);
 $('#say').innerHTML=$('#say').textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
 const pile=$('#pile'),cols=['#ff3b1f','#e6ff2b','#ff9ecb','#00b86b','#fffdf6'];
@@ -533,23 +533,24 @@ big.textContent=em||(li?li.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''):
 $('.tm').querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
 /* physics */
 const N=10;let st=0,stv=0,W,H,cw,ax,ay,L,seg,pts=[],drag=false,off={x:0,y:0},ang=0,vis=false,seeded=false;
-const setup=()=>{const r=sec.getBoundingClientRect();W=r.width;H=r.height;const mob=W<=800;cw=Math.max(150,Math.min(W*(mob?.42:.15),230));card.style.setProperty('--cw',cw+'px');ax=W*(mob?.7:.5);ay=-40;L=Math.min(H*(mob?.34:.4),420);seg=L/(N-1);
-if(!pts.length||!seeded){pts=Array.from({length:N},(_,i)=>({x:ax+(i===N-1?(mob?-70:140):0)*(i/(N-1)),y:ay+i*seg,px:0,py:0}));pts.forEach(p=>{p.px=p.x;p.py=p.y})}};
+const setup=()=>{const r=sec.getBoundingClientRect();W=r.width;H=r.height;const mob=W<=800;cw=mob?Math.min(144,Math.max(132,W*.37)):Math.max(150,Math.min(W*.15,230));card.style.setProperty('--cw',cw+'px');ax=W*.5;ay=mob?8:-40;L=mob?Math.min(H*.30,280):Math.min(H*.4,420);seg=L/(N-1);if(mob)sec.style.setProperty('--mobile-card-top',(ay+L)+'px');
+if(!pts.length||!seeded){pts=Array.from({length:N},(_,i)=>({x:ax+(i===N-1?(mob?0:140):0)*(i/(N-1)),y:ay+i*seg,px:0,py:0}));pts.forEach(p=>{p.px=p.x;p.py=p.y})}};
 setup();addEventListener('resize',()=>{seeded=false;setup()});seeded=true;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm){pts.forEach((p,i)=>{p.x=ax;p.px=ax})}
 const step=()=>{
 for(let i=1;i<N;i++){const p=pts[i];if(drag&&i===N-1)continue;let vx=(p.x-p.px)*.992,vy=(p.y-p.py)*.992;const sp=Math.hypot(vx,vy);if(sp>32){vx*=32/sp;vy*=32/sp}p.px=p.x;p.py=p.y;p.x+=vx;p.y=Math.max(ay+8,p.y+vy+.55);p.x=Math.max(-40,Math.min(W+40,p.x))}
 pts[0].x=ax;pts[0].y=ay;
-if(drag){const q=pts[N-1];q.px=q.x;q.py=q.y;let tx=Math.max(20,Math.min(W-20,drag.x+off.x)),ty=Math.max(ay+40,Math.min(H-10,drag.y+off.y)),dx=tx-ax,dy=ty-ay,d=Math.hypot(dx,dy);const mx=L*2.3;if(d>mx){tx=ax+dx/d*mx;ty=ay+dy/d*mx}st+=(Math.max(0,(Math.hypot(tx-ax,ty-ay)-L)/L)-st)*.4;stv=0;q.x=tx;q.y=ty}else{stv+=(0-st)*.14;stv*=.8;st+=stv;if(st<-.12)st=-.12}
+if(drag){const q=pts[N-1];q.px=q.x;q.py=q.y;const mob=W<=800;let tx=Math.max(mob?cw/2+18:20,Math.min(mob?W-cw/2-18:W-20,drag.x+off.x)),ty=Math.max(ay+40,Math.min(mob?H-cw*1.62-160:H-10,drag.y+off.y)),dx=tx-ax,dy=ty-ay,d=Math.hypot(dx,dy);const mx=L*2.3;if(d>mx){tx=ax+dx/d*mx;ty=ay+dy/d*mx}st+=(Math.max(0,(Math.hypot(tx-ax,ty-ay)-L)/L)-st)*.4;stv=0;q.x=tx;q.y=ty}else{stv+=(0-st)*.14;stv*=.8;st+=stv;if(st<-.12)st=-.12}
 const segN=seg*(1+st);
 for(let k=0;k<10;k++){pts[0].x=ax;pts[0].y=ay;for(let i=0;i<N-1;i++){const a=pts[i],b=pts[i+1],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,df=(d-segN)/d;
 const wa=i===0?0:.5,wb=(drag&&i+1===N-1)?0:(i===0?1:.5);const t=wa+wb||1;a.x+=dx*df*wa/t;a.y+=dy*df*wa/t;b.x-=dx*df*wb/t;b.y-=dy*df*wb/t}}
+if(W<=800){const q=pts[N-1],minX=cw/2+18,maxX=W-cw/2-18;q.x=Math.max(minX,Math.min(maxX,q.x));if(!drag)q.y=Math.max(ay+L*.72,Math.min(H-cw*1.62-160,q.y));}
 };
-const draw=()=>{const sw=Math.max(11,22/(1+Math.max(0,st)*.9));const q=pts[N-1],pr=pts[N-2],th=Math.atan2(-(q.x-pr.x),(q.y-pr.y));ang+=(th-ang)*.3;
+const draw=()=>{const sw=Math.max(11,22/(1+Math.max(0,st)*.9));const q=pts[N-1],pr=pts[N-2],th=W<=800?0:Math.atan2(-(q.x-pr.x),(q.y-pr.y));ang+=(th-ang)*.3;
 card.style.transform=`translate(${q.x-cw/2}px,${q.y}px) rotate(${ang}rad)`;
 let d=`M${pts[0].x},${pts[0].y}`;for(let i=1;i<N-1;i++){const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;d+=` Q${pts[i].x},${pts[i].y} ${mx},${my}`}d+=` L${q.x},${q.y}`;
 svg.innerHTML=`<path d="${d}" fill="none" stroke="#0b0b0b" stroke-width="${sw+4}" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#ff3b1f" stroke-width="${sw}" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#fffdf6" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 12"/>`};
-new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(sec);
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;document.body.classList.toggle('contact-visible',vis)}).observe(sec);
 (function f(){requestAnimationFrame(f);if(!vis&&!drag)return;step();draw()})();
 /* drag + double tap flip */
 const hint=document.getElementById('hint'),pos=e=>{const r=sec.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
@@ -560,4 +561,1110 @@ const up=e=>{if(!drag)return;drag=false;card.classList.remove('drag');if(moved<8
 card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
 card.addEventListener('dblclick',e=>e.preventDefault());
 })()</script>
+<style id="mobile-responsive-fix">
+/* Mobile-only responsive corrections. Desktop styling is intentionally untouched. */
+@media screen and (max-width: 800px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    min-width: 320px;
+  }
+
+  main {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  main > section {
+    min-width: 0;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
+  section {
+    padding: 8svh 5vw;
+  }
+
+  h2 {
+    font-size: clamp(42px, 11vw, 74px);
+    line-height: 0.94;
+    overflow-wrap: anywhere;
+    margin-bottom: 3svh;
+  }
+
+  /* Keep the initial loading cover readable on small screens. */
+  #intro {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: max(18px, 5vw);
+  }
+
+  #intro small {
+    max-width: 92%;
+    font-size: clamp(10px, 2.8vw, 13px);
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+  }
+
+  #intro span {
+    font-size: clamp(92px, 32vw, 150px);
+    line-height: 0.82;
+  }
+
+  /* Hero: keep the large type, portrait and quote inside the screen. */
+  #hero {
+    min-height: 100svh;
+    height: auto;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 14px;
+    padding: calc(72px + env(safe-area-inset-top, 0px)) 5vw 28px !important;
+    overflow: hidden;
+  }
+
+  #hero h1 {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  #hero .fit {
+    max-width: 100%;
+  }
+
+  #hero > p {
+    width: 100%;
+    max-width: 42ch;
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 1.45;
+  }
+
+  #hero #stage {
+    position: relative !important;
+    inset: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    translate: none !important;
+    width: min(88vw, 390px) !important;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 1.5vh auto 0 !important;
+    align-self: center !important;
+  }
+
+  #hero .hq {
+    position: relative !important;
+    inset: auto !important;
+    width: min(100%, 330px);
+    max-width: 100%;
+    align-self: flex-end;
+    margin: 0;
+    text-align: right;
+    font-size: clamp(14px, 3.8vw, 17px);
+    line-height: 1.35;
+  }
+
+  #hero .hq span {
+    font-size: clamp(48px, 13vw, 68px);
+  }
+
+  /* Scroll-zoom and motion bands. */
+  #zoom .pin {
+    padding: 0 5vw;
+  }
+
+  #zoom .pin p {
+    max-width: 90vw;
+    font-size: clamp(16px, 4.4vw, 21px);
+    text-wrap: balance;
+  }
+
+  #zoom .x {
+    font-size: clamp(82px, 26vw, 136px);
+  }
+
+  #bands {
+    padding: 8svh 0;
+  }
+
+  .band {
+    margin-inline: -12vw;
+    font-size: clamp(28px, 8vw, 46px);
+  }
+
+  .band + .band {
+    margin-top: -2vw;
+  }
+
+  /* Agent flow and demo controls. */
+  #flow,
+  #run {
+    padding: 8svh 5vw;
+  }
+
+  #flow ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  #flow li {
+    min-width: 0;
+    min-height: 0;
+    padding: 20px;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  #flow li b {
+    font-size: 36px;
+    margin-bottom: 4px;
+  }
+
+  #run > div:nth-of-type(1) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  #run button {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 12px 15px;
+    text-align: left;
+    font-size: clamp(14px, 3.8vw, 16px);
+    line-height: 1.35;
+  }
+
+  #log {
+    min-height: 9em;
+    font-size: clamp(22px, 7vw, 38px);
+    overflow-wrap: anywhere;
+  }
+
+  /* Bento facts: prevent the cards and large numerals from squeezing. */
+  #bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 8svh 5vw;
+  }
+
+  #bento div {
+    min-width: 0;
+    padding: 18px 14px;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+
+  #bento .w {
+    grid-column: 1 / -1;
+  }
+
+  #bento b {
+    font-size: clamp(32px, 8vw, 48px);
+    line-height: 0.96;
+    overflow-wrap: anywhere;
+  }
+
+  /* Behind-the-build reel. */
+  #reel .tag {
+    top: max(68px, 9svh);
+    left: 5vw;
+    max-width: 90vw;
+    font-size: 11px;
+  }
+
+  .sc .gh {
+    font-size: clamp(88px, 20vw, 150px);
+  }
+
+  .sc img {
+    max-width: 100vw;
+    object-fit: contain;
+  }
+
+  .sc .cap {
+    left: 5vw !important;
+    right: 5vw !important;
+    bottom: 5svh;
+    top: auto !important;
+    width: auto;
+    max-width: none;
+    z-index: 4;
+  }
+
+  .sc .cap b {
+    font-size: clamp(30px, 8.5vw, 46px);
+    overflow-wrap: anywhere;
+  }
+
+  .sc .cap pre {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Project phone remains centered and readable on narrow screens. */
+  #work .lab {
+    top: max(68px, 9svh);
+    left: 5vw;
+    font-size: 26px;
+  }
+
+  #work .phone {
+    width: min(84vw, 340px);
+    height: min(72svh, 680px);
+    margin-top: 9svh;
+    border-width: 8px;
+    border-radius: 34px;
+  }
+
+  .rl {
+    min-width: 0;
+    padding: 54px 14px 20px;
+  }
+
+  .rl .k {
+    left: 14px;
+    top: 42px;
+  }
+
+  .rl h3 {
+    font-size: clamp(29px, 8.2vw, 42px);
+    margin-right: 42px;
+    overflow-wrap: anywhere;
+  }
+
+  .rl p.d {
+    font-size: 13px;
+    margin-right: 42px;
+    overflow-wrap: anywhere;
+  }
+
+  .rl .tags {
+    margin-right: 42px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .rl .rail {
+    right: 9px;
+  }
+
+  .rl .rail svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Skills playground. */
+  #pile {
+    height: 64svh;
+    min-height: 390px;
+    max-height: 600px;
+    border-radius: 22px;
+  }
+
+  #pile .tag {
+    max-width: calc(100% - 8px);
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Long statements and career details. */
+  .big {
+    font-size: clamp(34px, 9vw, 58px);
+    line-height: 0.98;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  section[style*="background:var(--y)"] > p:not(.big) {
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  #say {
+    font-size: clamp(34px, 9vw, 56px);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+
+  /* Contact section: balanced mobile composition with a readable, medium ID card. */
+  #talk {
+    height: max(100svh, 760px);
+    min-height: 760px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #talk .tm {
+    left: 6vw;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    gap: 8px;
+    z-index: 5;
+  }
+
+  #talk .tm span {
+    margin-bottom: 1px;
+    font-size: 10px;
+    letter-spacing: .12em;
+  }
+
+  #talk .tm a {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+
+  #talk .soc {
+    left: 6vw;
+    right: auto;
+    top: calc(168px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    gap: 8px;
+    z-index: 5;
+  }
+
+  #talk .soc a {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+  }
+
+  /* The card is positioned by the existing rope physics script. */
+  #talk #idc {
+    z-index: 4;
+    width: var(--cw, 140px);
+    max-width: none;
+    box-sizing: border-box;
+  }
+
+  #talk #idc .fc {
+    padding: 11px;
+    gap: 6px;
+    border-radius: 13px;
+  }
+
+  #talk #idc .cnm {
+    font-size: clamp(17px, 4.6vw, 20px);
+    line-height: .94;
+    letter-spacing: -.035em;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  #talk #idc .crl {
+    font-size: 8px;
+    line-height: 1.25;
+    letter-spacing: .07em;
+  }
+
+  #talk #idc .cph {
+    min-height: 76px;
+    flex: 1 1 auto;
+  }
+
+  #talk #idc .cph img {
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
+
+  #talk #idc .cbar {
+    height: 21px;
+    flex: 0 0 21px;
+  }
+
+  #talk #idc .cft {
+    font-size: 7px;
+    line-height: 1.2;
+  }
+
+  /* Keep the title in its own left column, below the hanging card. */
+  #talk .th {
+    left: 6vw;
+    right: 6vw;
+    top: 59%;
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    font-size: clamp(68px, 21vw, 108px);
+    line-height: .82;
+    letter-spacing: -.065em;
+    z-index: 1;
+  }
+
+  #talk .th .gap {
+    display: none;
+  }
+
+  #talk .hint {
+    display: none;
+  }
+
+  #talk .tg {
+    left: 6vw;
+    right: 6vw;
+    bottom: calc(5svh + 18px);
+    z-index: 5;
+  }
+
+  #talk .tg span {
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+
+  #talk .tg a {
+    display: inline-block;
+    max-width: 100%;
+    font-size: clamp(15px, 4.2vw, 20px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #talk .tl {
+    left: 6vw;
+    right: 6vw;
+    bottom: 5svh;
+  }
+
+  #talk.closing {
+    padding-bottom: 0 !important;
+  }
+
+  /* Avoid the floating global menu covering the hanging card in the final section. */
+  body.contact-visible #jump {
+    display: none !important;
+  }
+}
+
+@media screen and (max-width: 800px) {
+  /* Keep the hanging card's entire box inside the contact section. */
+  #talk #idc {
+    left: 0;
+    right: auto;
+    max-width: none !important;
+    transform-origin: 50% 0;
+  }
+  #talk .th {
+    max-width: 80vw;
+    overflow-wrap: normal;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  #bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #bento .w {
+    grid-column: auto;
+  }
+
+  #zoom .pin p {
+    font-size: 16px;
+  }
+
+  #talk .th {
+    top: 54%;
+    font-size: clamp(64px, 20vw, 78px);
+  }
+
+  #talk #idc {
+    max-width: none;
+  }
+}
+
+
+/* Mobile contact composition: ID card centered, "Let's" left, "talk." right. */
+@media screen and (max-width: 800px) {
+  #talk {
+    min-height: 720px;
+    height: max(100svh, 720px);
+  }
+
+  #talk .tm {
+    left: 5vw;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    gap: 7px;
+  }
+
+  #talk .soc {
+    left: auto;
+    right: 6vw;
+    top: calc(70px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    gap: 8px;
+  }
+
+  #talk .soc a {
+    width: 38px;
+    height: 38px;
+  }
+
+  #talk #idc {
+    width: var(--cw, 132px);
+    max-width: none !important;
+    left: 0;
+    right: auto;
+    z-index: 4;
+    transform-origin: 50% 0;
+  }
+
+  #talk #idc .fc {
+    padding: 10px;
+    gap: 6px;
+  }
+
+  #talk #idc .cnm {
+    font-size: clamp(13px, 3.8vw, 16px);
+    line-height: .95;
+    letter-spacing: -.055em;
+    white-space: nowrap;
+  }
+
+  #talk #idc .crl {
+    font-size: 7px;
+    line-height: 1.2;
+  }
+
+  #talk #idc .cph {
+    min-height: 72px;
+  }
+
+  #talk .th {
+    left: 3vw;
+    right: 3vw;
+    top: calc(var(--mobile-card-top, 220px) + var(--cw, 132px) * .81);
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+    width: auto;
+    max-width: none;
+    font-size: clamp(24px, 8.8vw, 36px);
+    line-height: .9;
+    letter-spacing: -.075em;
+    z-index: 2;
+    white-space: nowrap;
+    overflow: visible;
+  }
+
+  #talk .th span:not(.gap) {
+    display: block;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  #talk .th .gap {
+    display: none;
+  }
+
+  #talk .hint {
+    display: none;
+  }
+
+  #talk .tg {
+    left: 6vw;
+    right: 6vw;
+    bottom: calc(5svh + 18px);
+    z-index: 5;
+  }
+
+  #talk .tg a {
+    display: inline-block;
+    max-width: 100%;
+    font-size: clamp(15px, 4.2vw, 20px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  #talk .tl {
+    left: 6vw;
+    right: 6vw;
+    bottom: 5svh;
+  }
+}
+
+@media screen and (max-width: 800px) and (max-height: 520px) {
+  #hero {
+    padding-top: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  }
+
+  #hero #stage {
+    width: min(58vw, 280px) !important;
+  }
+}
+
+
+/* Mobile contact entrance polish: slightly larger side words + staged reveal. */
+@media screen and (max-width: 800px) {
+  #talk .th {
+    font-size: clamp(29px, 9.6vw, 40px);
+    letter-spacing: -.07em;
+  }
+
+  #talk .th span:first-child,
+  #talk .th span:last-child {
+    will-change: opacity, translate, filter;
+  }
+
+  body.contact-visible #talk #strap {
+    animation: mobileRopeReveal .9s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  body.contact-visible #talk #idc {
+    animation: mobileIdReveal .95s cubic-bezier(.18, .9, .25, 1.15) .12s both;
+  }
+
+  body.contact-visible #talk .th span:first-child {
+    animation: mobileWordFromLeft .72s cubic-bezier(.16, 1, .3, 1) .24s both;
+  }
+
+  body.contact-visible #talk .th span:last-child {
+    animation: mobileWordFromRight .72s cubic-bezier(.16, 1, .3, 1) .34s both;
+  }
+
+  @keyframes mobileRopeReveal {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes mobileIdReveal {
+    0%   { opacity: 0; scale: .88; filter: blur(7px); }
+    72%  { opacity: 1; scale: 1.035; filter: blur(0); }
+    100% { opacity: 1; scale: 1; filter: none; }
+  }
+
+  @keyframes mobileWordFromLeft {
+    0%   { opacity: 0; translate: -24px 0; scale: .94; filter: blur(5px); }
+    75%  { opacity: 1; translate: 3px 0; scale: 1.025; filter: blur(0); }
+    100% { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  @keyframes mobileWordFromRight {
+    0%   { opacity: 0; translate: 24px 0; scale: .94; filter: blur(5px); }
+    75%  { opacity: 1; translate: -3px 0; scale: 1.025; filter: blur(0); }
+    100% { opacity: 1; translate: 0 0; scale: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.contact-visible #talk #strap,
+  body.contact-visible #talk #idc,
+  body.contact-visible #talk .th span:first-child,
+  body.contact-visible #talk .th span:last-child {
+    animation: none !important;
+    opacity: 1;
+    filter: none;
+    scale: 1;
+    translate: none;
+  }
+}
+
+</style>
+
+<style id="mobile-contact-motion-v7">
+/* Extra mobile-only motion polish. Desktop composition is intentionally untouched. */
+@media screen and (max-width: 800px) {
+  #talk .th {
+    font-size: clamp(29px, 10.4vw, 44px) !important;
+    letter-spacing: -.065em;
+    perspective: 700px;
+  }
+
+  #talk .th > span:not(.gap) {
+    position: relative;
+    text-shadow: 0 2px 0 rgba(255,255,255,.18);
+  }
+
+  #talk .th .mobile-letter {
+    display: inline-block;
+    font-style: normal;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity, filter;
+  }
+
+  body.contact-visible #talk .th .mobile-letter {
+    animation: mobileLetterFlipIn .72s cubic-bezier(.16, 1, .3, 1)
+      calc(.16s + var(--letter-index, 0) * 34ms) both;
+  }
+
+  #talk .th > span:first-child::after,
+  #talk .th > span:last-child::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 3px;
+    border-radius: 3px;
+    background: #ff3b1f;
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: .9;
+  }
+
+  #talk .th > span:last-child::after {
+    transform-origin: right center;
+  }
+
+  body.contact-visible #talk .th > span:first-child::after {
+    animation: mobileWordUnderline .58s cubic-bezier(.16, 1, .3, 1) .58s both;
+  }
+
+  body.contact-visible #talk .th > span:last-child::after {
+    animation: mobileWordUnderline .58s cubic-bezier(.16, 1, .3, 1) .72s both;
+  }
+
+  /* Reveal the rope from top to bottom, then let the ID card gently settle. */
+  body.contact-visible #talk #strap {
+    animation: mobileRopeRevealV7 1.05s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  body.contact-visible #talk #idc {
+    animation: mobileIdRevealV7 1.05s cubic-bezier(.18, .9, .25, 1.15) .08s both;
+  }
+
+  body.contact-visible #talk #idc .inner {
+    animation: mobileCardGlowV7 4.4s ease-in-out 1.25s infinite;
+  }
+
+  body.contact-visible #talk #idc .cph img {
+    animation: mobilePortraitBreatheV7 5.2s ease-in-out 1.35s infinite alternate;
+    transform-origin: 50% 100%;
+  }
+
+  #talk #idc .front::after {
+    content: "";
+    position: absolute;
+    inset: -18% -45%;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(112deg,
+      transparent 39%,
+      rgba(255,255,255,.08) 45%,
+      rgba(255,255,255,.62) 50%,
+      rgba(255,255,255,.12) 55%,
+      transparent 62%);
+    transform: translateX(-125%) skewX(-12deg);
+  }
+
+  body.contact-visible #talk #idc .front::after {
+    animation: mobileCardGlintV7 1.25s cubic-bezier(.2, .7, .2, 1) 1.12s both;
+  }
+
+  #talk #idc .clasp {
+    transition: box-shadow .35s ease;
+  }
+
+  body.contact-visible #talk #idc .clasp {
+    animation: mobileClaspGlowV7 2.6s ease-in-out 1.2s infinite;
+  }
+
+  @keyframes mobileLetterFlipIn {
+    0%   { opacity: 0; transform: translateY(20px) rotateX(55deg) scale(.78); filter: blur(5px); }
+    68%  { opacity: 1; transform: translateY(-3px) rotateX(-8deg) scale(1.08); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) rotateX(0) scale(1); filter: none; }
+  }
+
+  @keyframes mobileWordUnderline {
+    0%   { transform: scaleX(0); opacity: 0; }
+    100% { transform: scaleX(1); opacity: .9; }
+  }
+
+  @keyframes mobileRopeRevealV7 {
+    0%   { opacity: 0; clip-path: inset(0 0 100% 0); filter: drop-shadow(0 0 0 rgba(255,59,31,0)); }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); filter: drop-shadow(0 0 5px rgba(255,59,31,.18)); }
+  }
+
+  @keyframes mobileIdRevealV7 {
+    0%   { opacity: 0; scale: .72; rotate: -8deg; filter: blur(11px) drop-shadow(0 8px 8px rgba(0,0,0,0)); }
+    62%  { opacity: 1; scale: 1.055; rotate: 2.5deg; filter: blur(0) drop-shadow(0 18px 20px rgba(0,0,0,.18)); }
+    82%  { opacity: 1; scale: .985; rotate: -1deg; }
+    100% { opacity: 1; scale: 1; rotate: 0deg; filter: none; }
+  }
+
+  @keyframes mobileCardGlowV7 {
+    0%, 100% { filter: drop-shadow(0 7px 8px rgba(0,0,0,.04)); }
+    50%      { filter: drop-shadow(0 13px 16px rgba(0,0,0,.15)); }
+  }
+
+  @keyframes mobilePortraitBreatheV7 {
+    from { transform: scale(1); }
+    to   { transform: scale(1.035); }
+  }
+
+  @keyframes mobileCardGlintV7 {
+    0%   { transform: translateX(-125%) skewX(-12deg); }
+    100% { transform: translateX(125%) skewX(-12deg); }
+  }
+
+  @keyframes mobileClaspGlowV7 {
+    0%, 100% { box-shadow: 0 2px 4px #0005, 0 0 0 rgba(255,255,255,0); }
+    50%      { box-shadow: 0 2px 5px #0006, 0 0 12px rgba(255,255,255,.72); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.contact-visible #talk #strap,
+  body.contact-visible #talk #idc,
+  body.contact-visible #talk .th .mobile-letter,
+  body.contact-visible #talk .th > span::after,
+  body.contact-visible #talk #idc .front::after,
+  body.contact-visible #talk #idc .clasp,
+  body.contact-visible #talk #idc .inner,
+  body.contact-visible #talk #idc .cph img {
+    animation: none !important;
+  }
+  #talk #idc .front::after { display: none; }
+}
+</style>
+<script id="mobile-contact-letter-wrapping-v7">
+(() => {
+  const words = document.querySelectorAll('#talk .th > span:not(.gap)');
+  words.forEach((word) => {
+    if (word.dataset.mobileLettersReady === 'true') return;
+    const label = word.textContent || '';
+    word.textContent = '';
+    Array.from(label).forEach((character, index) => {
+      const letter = document.createElement('i');
+      letter.className = 'mobile-letter';
+      letter.setAttribute('aria-hidden', 'true');
+      letter.style.setProperty('--letter-index', String(index));
+      letter.textContent = character === ' ' ? '\u00a0' : character;
+      word.appendChild(letter);
+    });
+    word.dataset.mobileLettersReady = 'true';
+  });
+})();
+</script>
+
+
+
+<!-- v8 contact-card pin correction: keep the clasp clear of the name. -->
+<style id="mobile-id-pin-name-fix-v8">
+@media screen and (max-width: 800px) {
+  #talk #idc .clasp {
+    top: -31px !important;
+    height: 33px !important;
+    width: 14px !important;
+    margin-left: -7px !important;
+    z-index: 8 !important;
+    border-radius: 8px 8px 4px 4px !important;
+  }
+  #talk #idc .fc.front { padding-top: 20px !important; }
+  #talk #idc .front .cnm {
+    position: relative;
+    z-index: 5;
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    line-height: 1 !important;
+  }
+}
+</style>
+
+<!-- Contact-section-only atmosphere: no global/page-wide colour changes. -->
+<style id="contact-only-atmosphere-v10">
+#talk {
+  background-color: var(--talk-surface, #e6e5e3);
+  transition: background-color .22s linear;
+  isolation: isolate;
+}
+
+#talk::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 13% 17%, rgb(var(--talk-glow-a, 255 59 31) / .22), transparent 34%),
+    radial-gradient(ellipse at 88% 76%, rgb(var(--talk-glow-b, 43 34 214) / .18), transparent 39%),
+    radial-gradient(ellipse at 55% 48%, rgb(var(--talk-glow-a, 255 59 31) / .07), transparent 58%);
+  filter: blur(2px);
+  opacity: .92;
+  transform: translate3d(0, var(--talk-drift, 0px), 0) scale(1.02);
+  animation: talkAtmosphereDriftV10 18s ease-in-out infinite alternate;
+  will-change: transform, background;
+}
+
+#talk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .16;
+  background-image: radial-gradient(#0b0b0b 0.65px, transparent 0.65px);
+  background-size: 7px 7px;
+  mask-image: linear-gradient(135deg, #000 0%, transparent 62%, #000 100%);
+}
+
+#talk .tm,
+#talk .soc,
+#talk .th,
+#talk .tg,
+#talk .tl,
+#talk .hint,
+#talk #idc,
+#talk #strap { position: absolute; }
+
+#talk .tm a {
+  position: relative;
+  width: fit-content;
+  transition: color .25s ease, translate .3s cubic-bezier(.16,1,.3,1);
+}
+#talk .tm a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #ff3b1f;
+  transition: right .3s cubic-bezier(.16,1,.3,1);
+}
+#talk .tm a:hover::after,
+#talk .tm a:focus-visible::after { right: 0; }
+
+#talk .soc a {
+  box-shadow: 0 6px 18px rgb(11 11 11 / .13);
+  transition: transform .28s cubic-bezier(.16,1,.3,1),
+              background .25s ease, color .25s ease,
+              box-shadow .28s ease;
+}
+#talk .soc a:active { transform: scale(.92); }
+#talk .soc a:hover,
+#talk .soc a:focus-visible {
+  box-shadow: 0 10px 24px rgb(11 11 11 / .2), 0 0 0 4px rgb(255 59 31 / .12);
+}
+
+#talk #idc {
+  filter: drop-shadow(0 12px 20px rgb(11 11 11 / .12));
+  transition: filter .3s ease;
+}
+#talk #idc.drag {
+  filter: drop-shadow(0 18px 24px rgb(11 11 11 / .24)) drop-shadow(0 0 10px rgb(255 59 31 / .16));
+}
+#talk #idc .fc.front {
+  box-shadow: 0 18px 36px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .42);
+}
+#talk .tg a {
+  transition: color .25s ease, background-size .5s cubic-bezier(.16,1,.3,1), letter-spacing .25s ease;
+}
+#talk .tg a:hover,
+#talk .tg a:focus-visible { letter-spacing: .015em; }
+
+@keyframes talkAtmosphereDriftV10 {
+  0% { transform: translate3d(-1.2%, -1%, 0) scale(1.02); }
+  100% { transform: translate3d(1.4%, 1.2%, 0) scale(1.06); }
+}
+
+@media (max-width: 800px) {
+  #talk::before {
+    inset: -5%;
+    opacity: .82;
+    background-size: 150% 150%, 145% 145%, 160% 160%;
+    animation-duration: 22s;
+  }
+  #talk::after { opacity: .11; background-size: 8px 8px; }
+  #talk .soc a { box-shadow: 0 5px 14px rgb(11 11 11 / .16); }
+  #talk #idc { filter: drop-shadow(0 12px 18px rgb(11 11 11 / .16)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #talk { transition: none; }
+  #talk::before { animation: none !important; }
+  #talk .tm a,
+  #talk .soc a,
+  #talk .tg a,
+  #talk #idc { transition: none !important; }
+}
+</style>
+
+<script id="contact-only-scroll-colour-v10">
+(() => {
+  const section = document.getElementById('talk');
+  if (!section) return;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const palettes = [
+    { surface: [230, 229, 227], a: [255, 59, 31],  b: [43, 34, 214] },
+    { surface: [248, 229, 219], a: [255, 105, 78], b: [230, 168, 80] },
+    { surface: [232, 232, 247], a: [89, 88, 205],  b: [255, 113, 133] },
+    { surface: [225, 241, 234], a: [0, 153, 119],  b: [91, 111, 206] },
+    { surface: [244, 232, 218], a: [215, 91, 54],  b: [137, 101, 190] }
+  ];
+  const mix = (left, right, amount) => left.map((v, i) => Math.round(v + (right[i] - v) * amount));
+  const cssRgb = values => values.join(' ');
+
+  const paint = () => {
+    const rect = section.getBoundingClientRect();
+    const viewport = window.innerHeight || document.documentElement.clientHeight;
+    const progress = clamp((viewport - rect.top) / Math.max(1, viewport + rect.height), 0, 1);
+    const scaled = progress * (palettes.length - 1);
+    const index = Math.min(palettes.length - 2, Math.floor(scaled));
+    const local = scaled - index;
+    const from = palettes[index];
+    const to = palettes[index + 1];
+    const surface = mix(from.surface, to.surface, local);
+    const glowA = mix(from.a, to.a, local);
+    const glowB = mix(from.b, to.b, local);
+
+    section.style.setProperty('--talk-surface', `rgb(${cssRgb(surface)})`);
+    section.style.setProperty('--talk-glow-a', cssRgb(glowA));
+    section.style.setProperty('--talk-glow-b', cssRgb(glowB));
+    section.style.setProperty('--talk-drift', `${(progress - .5) * 18}px`);
+  };
+
+  if (reduceMotion) {
+    section.style.setProperty('--talk-surface', '#e6e5e3');
+    section.style.setProperty('--talk-glow-a', '255 59 31');
+    section.style.setProperty('--talk-glow-b', '43 34 214');
+    section.style.setProperty('--talk-drift', '0px');
+    return;
+  }
+
+  let scheduled = false;
+  const requestPaint = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      paint();
+    });
+  };
+  window.addEventListener('scroll', requestPaint, { passive: true });
+  window.addEventListener('resize', requestPaint, { passive: true });
+  paint();
+})();
+</script>
+
 </body></html>
